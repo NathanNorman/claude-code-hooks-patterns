@@ -1,0 +1,32 @@
+{
+  "push_triggers": [
+    {
+      "trigger": { "tool": "Bash", "command_pattern": "kubectl apply" },
+      "resource": "deployment-checklist"
+    },
+    {
+      "trigger": { "tool": "Write", "file_path_pattern": ".*\\.css$" },
+      "resource": "style-guide"
+    }
+  ],
+  "micro_reminders": [
+    {
+      "trigger": { "tool": "Bash", "command_pattern": "npm publish" },
+      "message": "Did you bump the version in package.json and update CHANGELOG.md?"
+    },
+    {
+      "trigger": { "tool": "Bash", "command_pattern": "git tag" },
+      "message": "Reminder: tag format should be vX.Y.Z (e.g., v1.2.3)."
+    }
+  ],
+  "resources": [
+    {
+      "name": "deployment-checklist",
+      "file": "resources/deployment-checklist.md"
+    },
+    {
+      "name": "style-guide",
+      "file": "resources/style-guide.md"
+    }
+  ]
+}
