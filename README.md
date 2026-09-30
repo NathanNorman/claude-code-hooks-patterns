@@ -1,54 +1,50 @@
 # Claude Code Hooks Patterns
 
-Four composable patterns for steering Claude Code agent behavior using hooks.
-
-**Blog post:** [Four Hooks Patterns for Steering Claude Code](https://nathan-norman.vercel.app/blog/claude-code-hooks-patterns)
+Four hook patterns for steering Claude Code, from the post [Four Hooks Patterns for Steering Claude Code](https://nathan-norman.vercel.app/blog/claude-code-hooks-patterns). Rewritten in September 2026 against the current hooks API. The March 2026 version is in the git history.
 
 ## Patterns
 
-| # | Pattern | Hook Event | Purpose |
-|---|---------|-----------|---------|
-| 1 | [PreToolUse Interception](pattern-1-pretooluse/) | `PreToolUse` | Block or warn before a command runs |
-| 2 | [Orchestrator](pattern-2-orchestrator/) | `PreToolUse` | Single entry point for multiple checks |
-| 3 | [Session State Files](pattern-3-session-state/) | Any | Fire a hook once per session, not every time |
-| 4 | [PostToolUse Context Injection](pattern-4-context-injection/) | `PostToolUse` | Push reference docs into context at the right moment |
+| # | Pattern | Hook event | Files |
+|---|---------|------------|-------|
+| 1 | PreToolUse interception | `PreToolUse` | `hooks/checks/block-broad-find.sh` |
+| 2 | Orchestrator | `PreToolUse` | `hooks/pre-bash-orchestrator.sh`, `hooks/checks/` |
+| 3 | Session state | Any | `hooks/checks/rm-warn-once.sh` |
+| 4 | Context injection | `PostToolUse`, `SessionStart` | `hooks/post-tool-injector.py`, `hooks/triggers.json`, `hooks/resources/`, `hooks/reset-injected.sh` |
 
-## Quick Start
+Every check reads the hook's JSON input on stdin, so it works as a standalone hook, under the orchestrator, or from a test pipe.
 
-1. Copy any pattern's scripts to `~/.claude/hooks/`
-2. Add the hook configuration to `~/.claude/settings.json` (see [settings-example.json](settings-example.json))
-3. Make scripts executable: `chmod +x ~/.claude/hooks/*.sh`
+`examples/rules/css.md` is a path-scoped rule, the built-in alternative to Pattern 4 when the trigger is a file rather than a command. Copy it into a project's `.claude/rules/`.
 
-## How They Compose
+## Install
 
-```
-Agent wants to           Pattern 1              Command runs            Pattern 4
-run a command  ────────► PreToolUse  ──allow──►  (tool executes)  ────► PostToolUse
-                         │                                               │
-                         │ block                                         │
-                         ▼                                               ▼
-                   Blocked with              Context injected
-                   message to agent          for next step
+The `hooks/` folder mirrors `~/.claude/hooks/`. Back up any files with the same names, then copy it over and merge `settings-example.json` into `~/.claude/settings.json`:
 
-             ┌─────────────────────────────────────────────────┐
-             │  Pattern 2 (Orchestrator) manages the checks    │
-             │  Pattern 3 (Session State) controls frequency   │
-             └─────────────────────────────────────────────────┘
+```bash
+cp -R hooks/. ~/.claude/hooks/
+chmod +x ~/.claude/hooks/*.sh ~/.claude/hooks/checks/*.sh
 ```
 
-Start with Pattern 1. When you have 3+ checks, wrap them in an orchestrator (Pattern 2). Add session state (Pattern 3) when "warn once" beats "block every time." Graduate to Pattern 4 when you have reference docs that are only relevant at specific moments.
+## Test
+
+`tests/run_tests.sh` pipes sample hook input into every script. It runs against a throwaway `HOME`, so it doesn't touch your real hook state:
+
+```bash
+bash tests/run_tests.sh
+```
+
+Set `PYTHON` to choose the interpreter for the Python hook (default `python3`).
 
 ## Requirements
 
 - macOS or Linux
-- [jq](https://jqlang.github.io/jq/) (for JSON parsing in bash hooks)
-- Python 3 (for Pattern 4)
-- [Claude Code](https://docs.anthropic.com/en/docs/claude-code)
+- bash, [jq](https://jqlang.github.io/jq/), and Python 3
+- [Claude Code](https://code.claude.com/docs/en/overview)
 
-## Official Docs
+## Docs
 
-- [Claude Code Hooks Reference](https://code.claude.com/docs/en/hooks)
-- [Claude Code Hooks Guide](https://code.claude.com/docs/en/hooks-guide)
+- [Hooks reference](https://code.claude.com/docs/en/hooks)
+- [Hooks guide](https://code.claude.com/docs/en/hooks-guide)
+- [Path-scoped rules](https://code.claude.com/docs/en/memory#path-specific-rules)
 
 ## License
 

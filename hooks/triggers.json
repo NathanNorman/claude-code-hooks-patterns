@@ -1,0 +1,8 @@
+{
+  "push_triggers": [
+    { "trigger": { "tool": "Bash", "command_pattern": "\\bkubectl\\s+apply\\b" },
+      "resource": "deployment-checklist" },
+    { "trigger": { "tool": "Bash", "command_pattern": "\\bhelm\\s+upgrade\\b" },
+      "resource": "deployment-checklist" }
+  ]
+}
